@@ -1,0 +1,20 @@
+# Python
+venv/
+backend/venv/
+__pycache__/
+
+# Node
+node_modules/
+.next/
+
+# Environment Variables
+.env
+.env.local
+.env.production
+
+# IDE
+.vscode/
+
+# Build
+dist/
+build/
