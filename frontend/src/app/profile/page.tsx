@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useAppStore } from '@/store/useAppStore';
+import { useRouter } from 'next/navigation';
 
 const MOCK_TRIPS = [
   { id: 1, dest: 'Bali, Indonesia', date: 'May 2025', days: 7, emoji: '🌴', status: 'completed', rating: 5, budget: 1800, mood: '🧘 Peaceful' },
@@ -91,6 +92,7 @@ const TripCard = memo(({ trip, onView, onEdit, onDuplicate, onDelete }: any) => 
 TripCard.displayName = 'TripCard';
 
 export default function ProfilePage() {
+  const router = useRouter();
   const { user } = useAppStore();
   const [activeTab, setActiveTab] = useState<'trips' | 'badges' | 'journal' | 'stats'>('trips');
   const [aiSummaryLoading, setAiSummaryLoading] = useState(false);
@@ -133,12 +135,12 @@ export default function ProfilePage() {
   }, [fetchTrips]);
 
   const handleViewTrip = useCallback((id: string) => {
-    window.location.href = `/planner?tripId=${id}`;
-  }, []);
+    router.push(`/planner?tripId=${id}`);
+  }, [router]);
 
   const handleEditTrip = useCallback((id: string) => {
-    window.location.href = `/planner?tripId=${id}`;
-  }, []);
+    router.push(`/planner?tripId=${id}`);
+  }, [router]);
 
   const profileUser = user || {
     full_name: 'Alex Explorer', username: 'alex_explorer',

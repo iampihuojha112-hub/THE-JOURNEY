@@ -15,8 +15,10 @@ const AIChatWidget = dynamic(() => import('@/components/ai/AIChatWidget').then(m
 
 import { AISearchBar } from '@/components/ai/AISearchBar';
 import { DestinationCard } from '@/components/ui/DestinationCard';
-import { LiveStats } from '@/components/ui/LiveStats';
-import { FeatureShowcase } from '@/components/ui/FeatureShowcase';
+
+const LiveStats = dynamic(() => import('@/components/ui/LiveStats').then(mod => mod.LiveStats), { ssr: false });
+const FeatureShowcase = dynamic(() => import('@/components/ui/FeatureShowcase').then(mod => mod.FeatureShowcase), { ssr: false });
+
 import { 
   Zap, Globe, Brain, Shield, Users, TrendingUp, 
   ArrowRight, ChevronDown, Sparkles, MapPin, Star
@@ -427,7 +429,7 @@ export default function HomePage() {
             </div>
             <div className="flex gap-6 text-sm text-white/40">
               {['Privacy', 'Terms', 'Safety', 'Support'].map(link => (
-                <a key={link} href="#" className="hover:text-cyan-400 transition-colors">{link}</a>
+                <Link key={link} href="#" className="hover:text-cyan-400 transition-colors">{link}</Link>
               ))}
             </div>
           </div>

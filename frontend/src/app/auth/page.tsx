@@ -294,8 +294,8 @@ function AuthContent() {
 
           <p className="text-center text-white/30 text-xs mt-4">
             By continuing, you agree to THE JOURNEY{' '}
-            <a href="#" className="text-cyan-400 hover:underline">Terms</a> &amp;{' '}
-            <a href="#" className="text-cyan-400 hover:underline">Privacy Policy</a>
+            <Link href="#" className="text-cyan-400 hover:underline">Terms</Link> &amp;{' '}
+            <Link href="#" className="text-cyan-400 hover:underline">Privacy Policy</Link>
           </p>
         </div>
       </motion.div>

@@ -62,7 +62,7 @@ export function Navbar() {
           {isAuthenticated && NAV_LINKS.map(({ href, label, icon: Icon }) => {
             const isActive = pathname.startsWith(href);
             return (
-              <Link key={href} href={href}>
+              <Link key={href} href={href} prefetch={true}>
                 <motion.div
                   whileHover={{ scale: 1.05 }}
                   className={`relative flex items-center gap-2 px-4 py-2 rounded-xl text-sm transition-all duration-200 ${
@@ -118,13 +118,13 @@ export function Navbar() {
                     exit={{ opacity: 0, y: 10, scale: 0.95 }}
                     className="absolute right-0 top-full mt-2 w-48 glass-strong border border-white/10 rounded-xl overflow-hidden shadow-luxury"
                   >
-                    <Link href="/dashboard" className="flex items-center gap-2 px-4 py-3 hover:bg-white/5 text-sm text-white/70 hover:text-white transition-all">
+                    <Link href="/dashboard" prefetch={true} className="flex items-center gap-2 px-4 py-3 hover:bg-white/5 text-sm text-white/70 hover:text-white transition-all">
                       <BarChart2 className="w-4 h-4" /> Dashboard
                     </Link>
-                    <Link href="/profile" className="flex items-center gap-2 px-4 py-3 hover:bg-white/5 text-sm text-white/70 hover:text-white transition-all">
+                    <Link href="/profile" prefetch={true} className="flex items-center gap-2 px-4 py-3 hover:bg-white/5 text-sm text-white/70 hover:text-white transition-all">
                       <User className="w-4 h-4" /> Profile
                     </Link>
-                    <Link href="/settings" className="flex items-center gap-2 px-4 py-3 hover:bg-white/5 text-sm text-white/70 hover:text-white transition-all">
+                    <Link href="/settings" prefetch={true} className="flex items-center gap-2 px-4 py-3 hover:bg-white/5 text-sm text-white/70 hover:text-white transition-all">
                       <Settings className="w-4 h-4" /> Settings
                     </Link>
                     <div className="h-px bg-white/5 mx-3" />
@@ -140,12 +140,12 @@ export function Navbar() {
             </div>
           ) : (
             <div className="flex items-center gap-2">
-              <Link href="/auth">
+              <Link href="/auth" prefetch={true}>
                 <button className="px-4 py-2 text-sm text-white/70 hover:text-white transition-colors display-font">
                   Sign In
                 </button>
               </Link>
-              <Link href="/auth?mode=signup">
+              <Link href="/auth?mode=signup" prefetch={true}>
                 <motion.button
                   whileHover={{ scale: 1.05 }}
                   className="btn-primary text-sm py-2 px-5"
@@ -180,7 +180,7 @@ export function Navbar() {
           >
             <div className="glass p-4 space-y-2">
               {isAuthenticated && NAV_LINKS.map(({ href, label, icon: Icon }) => (
-                <Link key={href} href={href} onClick={() => setMobileOpen(false)}>
+                <Link key={href} href={href} prefetch={true} onClick={() => setMobileOpen(false)}>
                   <div className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-white/5 text-white/70 hover:text-white transition-all">
                     <Icon className="w-5 h-5" />
                     <span className="display-font">{label}</span>
@@ -190,13 +190,13 @@ export function Navbar() {
 
               {isAuthenticated && (
                 <>
-                  <Link href="/profile" onClick={() => setMobileOpen(false)}>
+                  <Link href="/profile" prefetch={true} onClick={() => setMobileOpen(false)}>
                     <div className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-white/5 text-white/70 hover:text-white transition-all">
                       <User className="w-5 h-5" />
                       <span className="display-font">Profile</span>
                     </div>
                   </Link>
-                  <Link href="/settings" onClick={() => setMobileOpen(false)}>
+                  <Link href="/settings" prefetch={true} onClick={() => setMobileOpen(false)}>
                     <div className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-white/5 text-white/70 hover:text-white transition-all">
                       <Settings className="w-5 h-5" />
                       <span className="display-font">Settings</span>
@@ -216,7 +216,7 @@ export function Navbar() {
 
               {!isAuthenticated && (
                 <div className="pt-2 border-t border-white/5">
-                  <Link href="/auth" onClick={() => setMobileOpen(false)}>
+                  <Link href="/auth" prefetch={true} onClick={() => setMobileOpen(false)}>
                     <button className="w-full btn-primary text-sm py-3">Get Started Free</button>
                   </Link>
                 </div>
