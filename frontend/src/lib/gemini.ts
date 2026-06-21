@@ -37,6 +37,21 @@ function cleanAndParseJSON(raw: string): any | null {
       return result;
     } catch (e) {
       console.error('[Gemini JSON Parse Error] Regex matched but parse failed:', e);
+
+      const posMatch = String(e).match(/position (\d+)/);
+
+      if (posMatch) {
+        const pos = Number(posMatch[1]);
+
+        console.log("====== ERROR AREA ======");
+        console.log(
+          jsonMatch[0].substring(
+            Math.max(0, pos - 300),
+            Math.min(jsonMatch[0].length, pos + 300)
+          )
+        );
+        console.log("========================");
+      }
     }
   }
 
@@ -59,10 +74,11 @@ async function callGemini(messages: GeminiMessage[], systemInstruction?: string)
   const body: any = {
     contents: messages,
     generationConfig: {
-      temperature: 0.8,
+      temperature: 0.1,
       topK: 40,
       topP: 0.95,
       maxOutputTokens: 8192,
+      responseMimeType: "application/json",
     },
   };
 
@@ -79,10 +95,15 @@ async function callGemini(messages: GeminiMessage[], systemInstruction?: string)
 
     if (!response.ok) {
       const errorText = await response.text();
+
+      if (response.status === 503) {
+        console.error('[Gemini] Service temporarily unavailable');
+        throw new Error('SERVICE_UNAVAILABLE');
+      }
+
       console.error(`[Gemini API Error] Status: ${response.status}. Details: ${errorText}`);
       throw new Error('AI_FALLBACK');
     }
-
     const data = await response.json();
     const parts = data.candidates?.[0]?.content?.parts;
 
@@ -118,6 +139,9 @@ async function callGemini(messages: GeminiMessage[], systemInstruction?: string)
     }
 
     console.log(`[Gemini] Extracted answer from parts (${parts.length} parts total). Answer length: ${answerText.length}`);
+    console.log("========== GEMINI RAW RESPONSE ==========");
+    console.log(answerText);
+    console.log("========================================");
     return answerText;
   } catch (error) {
     if (error instanceof Error && error.message !== 'AI_FALLBACK') {
@@ -188,7 +212,18 @@ Return ONLY valid JSON with this structure:
   "emergencyNumbers": {"police": "", "ambulance": "", "tourist helpline": ""},
   "sustainabilityTips": ["3 eco tips"],
   "aiInsights": "personalized AI recommendation paragraph"
-}`;
+}
+  IMPORTANT RULES:
+- Return ONLY JSON.
+- Do NOT wrap the JSON in \`\`\`json blocks.
+- Do NOT add explanations before or after the JSON.
+- Do NOT add comments.
+- Do NOT add trailing commas.
+- Ensure all arrays and objects are properly closed.
+- Ensure the response is valid JSON that can be parsed directly using JSON.parse().
+- For itineraries longer than 4 days, keep descriptions concise (1 sentence maximum).
+- Limit each day to a maximum of 3-4 activities.
+`;
 
   try {
     const response = await callGemini([{ role: 'user', parts: [{ text: prompt }] }]);
@@ -277,7 +312,7 @@ export async function chatWithAI(messages: { role: 'user' | 'assistant'; content
 
 export async function generateTravelBlog(destination: string, highlights: string[]): Promise<string> {
   const prompt = `Write a breathtaking travel blog post about ${destination} highlighting: ${highlights.join(', ')}.`;
-  
+
   try {
     return await callGemini([{ role: 'user', parts: [{ text: prompt }] }]);
   } catch (err) {
@@ -288,7 +323,7 @@ export async function generateTravelBlog(destination: string, highlights: string
 
 export async function generateAICaption(location: string, mood: string): Promise<string> {
   const prompt = `Generate 5 creative travel captions for ${location} with a ${mood} mood.`;
-  
+
   try {
     return await callGemini([{ role: 'user', parts: [{ text: prompt }] }]);
   } catch (err) {
@@ -299,7 +334,7 @@ export async function generateAICaption(location: string, mood: string): Promise
 
 export async function getMoodBasedDestinations(mood: string, budget: string, duration: string): Promise<any> {
   const prompt = `Recommend 6 perfect travel destinations for someone feeling ${mood}...`;
-  
+
   try {
     const response = await callGemini([{ role: 'user', parts: [{ text: prompt }] }]);
     const parsed = cleanAndParseJSON(response);
@@ -322,7 +357,7 @@ export async function getMoodBasedDestinations(mood: string, budget: string, dur
 
 export async function generateHiddenGems(destination: string): Promise<any> {
   const prompt = `Discover 8 extraordinary hidden gems and secret spots in ${destination}...`;
-  
+
   try {
     const response = await callGemini([{ role: 'user', parts: [{ text: prompt }] }]);
     const parsed = cleanAndParseJSON(response);
@@ -342,7 +377,7 @@ export async function generateHiddenGems(destination: string): Promise<any> {
 
 export async function analyzePackingList(destination: string, duration: number, activities: string[]): Promise<any> {
   const prompt = `Generate a comprehensive packing list for ${destination}...`;
-  
+
   try {
     const response = await callGemini([{ role: 'user', parts: [{ text: prompt }] }]);
     const parsed = cleanAndParseJSON(response);
@@ -377,7 +412,7 @@ export async function analyzePackingList(destination: string, duration: number, 
 
 export async function translateText(text: string, targetLanguage: string): Promise<string> {
   const prompt = `Translate to ${targetLanguage}: ${text}`;
-  
+
   try {
     return await callGemini([{ role: 'user', parts: [{ text: prompt }] }]);
   } catch (err) {
@@ -388,7 +423,7 @@ export async function translateText(text: string, targetLanguage: string): Promi
 
 export async function getLocalFoodRecommendations(destination: string, preferences: string[]): Promise<any> {
   const prompt = `Recommend food in ${destination}...`;
-  
+
   try {
     const response = await callGemini([{ role: 'user', parts: [{ text: prompt }] }]);
     const parsed = cleanAndParseJSON(response);
@@ -407,7 +442,7 @@ export async function getLocalFoodRecommendations(destination: string, preferenc
 
 export async function generateTravelSummary(tripData: any): Promise<string> {
   const prompt = `Generate a cinematic travel memory summary...`;
-  
+
   try {
     return await callGemini([{ role: 'user', parts: [{ text: prompt }] }]);
   } catch (err) {

@@ -5,6 +5,7 @@ from app.models.schemas import (
     MoodRequest, FoodRequest, APIResponse
 )
 from app.services.gemini_service import call_gemini, call_gemini_json
+from app.services.groq_service import call_groq_json
 import logging
 
 router = APIRouter()
@@ -64,7 +65,7 @@ Return ONLY valid JSON with this structure:
   "aiInsights": "personalized AI recommendation paragraph"
 }}"""
 
-        result = await call_gemini_json(prompt)
+        result = await call_groq_json(prompt)
         return APIResponse(success=True, data=result)
     except Exception as e:
         logger.error(f"Itinerary generation error: {e}")
