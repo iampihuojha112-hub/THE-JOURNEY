@@ -5,7 +5,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import { useAppStore } from '@/store/useAppStore';
-import { ParticleField } from '@/components/3d/ParticleField';
+import dynamic from 'next/dynamic';
+const ParticleField = dynamic(() => import('@/components/3d/ParticleField').then(mod => mod.ParticleField), { ssr: false });
 import {
   Globe, Mail, Lock, User, Eye, EyeOff,
   Zap, ArrowRight, Loader2, Chrome, Github
