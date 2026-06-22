@@ -117,6 +117,9 @@ export const socialAPI = {
   getLikedPosts: (userId: string) =>
     request(`/api/v1/social/liked-posts?user_id=${userId}`),
 
+  getBookmarkedPosts: (userId: string) =>
+    request(`/api/v1/social/bookmarked-posts?user_id=${userId}`),
+
   toggleBookmark: (postId: string, userId: string) =>
     request(`/api/v1/social/posts/${postId}/bookmark?user_id=${userId}`, { method: 'POST' }),
 

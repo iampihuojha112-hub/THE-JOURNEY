@@ -134,27 +134,47 @@ export default function SocialPage() {
   const [mediaFile, setMediaFile] = useState<File | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const fetchRealPosts = useCallback(async () => {
-    try {
-      const res = await socialAPI.getPosts() as any;
-      if (res.success) setRealPosts(res.data?.posts || []);
-    } catch (e) {
-      console.error(e);
-    }
-  }, []);
-
   useEffect(() => {
-    fetchRealPosts();
-  }, [fetchRealPosts]);
+    let isMounted = true;
+    
+    const loadFeedData = async () => {
+      try {
+        const postsPromise = socialAPI.getPosts() as any;
+        let likesPromise = Promise.resolve({ success: false, data: null });
+        let bookmarksPromise = Promise.resolve({ success: false, data: null });
 
-  useEffect(() => {
-    if (user?.id) {
-      socialAPI.getLikedPosts(user.id).then((res: any) => {
-        if (res.success && res.data?.liked_post_ids) {
-          setLikedPosts(new Set(res.data.liked_post_ids));
+        if (user?.id) {
+          likesPromise = socialAPI.getLikedPosts(user.id) as any;
+          bookmarksPromise = socialAPI.getBookmarkedPosts(user.id) as any;
         }
-      });
-    }
+
+        const [postsRes, likesRes, bookmarksRes] = await Promise.all([
+          postsPromise,
+          likesPromise,
+          bookmarksPromise
+        ]) as [any, any, any];
+
+        if (!isMounted) return;
+
+        if (postsRes.success) {
+          setRealPosts(postsRes.data?.posts || []);
+        }
+        if (likesRes.success && likesRes.data?.liked_post_ids) {
+          setLikedPosts(new Set(likesRes.data.liked_post_ids));
+        }
+        if (bookmarksRes.success && bookmarksRes.data?.bookmarked_post_ids) {
+          setSavedPosts(new Set(bookmarksRes.data.bookmarked_post_ids));
+        }
+      } catch (e) {
+        console.error('Feed loading error:', e);
+      }
+    };
+
+    loadFeedData();
+
+    return () => {
+      isMounted = false;
+    };
   }, [user]);
 
   const [savedPosts, setSavedPosts] = useState<Set<string | number>>(new Set());

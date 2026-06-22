@@ -133,6 +133,16 @@ async def toggle_bookmark(post_id: str, user_id: str = Query(...)):
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
+@social_router.get("/bookmarked-posts", response_model=APIResponse)
+async def get_bookmarked_posts(user_id: str = Query(...)):
+    """Return post IDs bookmarked by this user."""
+    try:
+        sb = get_supabase()
+        result = sb.table("bookmarks").select("post_id").eq("user_id", user_id).execute()
+        return APIResponse(success=True, data={"bookmarked_post_ids": [r["post_id"] for r in (result.data or [])]})
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
 @social_router.post("/users/{target_id}/follow", response_model=APIResponse)
 async def toggle_follow(target_id: str, follower_id: str = Query(...)):
     try:
