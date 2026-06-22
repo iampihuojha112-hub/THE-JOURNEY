@@ -19,7 +19,7 @@ social_router = APIRouter()
 async def get_posts(limit: int = 20, offset: int = 0, user_id: str = Query(None)):
     try:
         sb = get_supabase()
-        query = sb.table("social_posts").select("*, profiles(username, full_name, avatar_url, level)").order("created_at", desc=True).limit(limit)
+        query = sb.table("social_posts").select("*, profiles(username, full_name, avatar_url, level), comments(*, profiles(username, full_name, avatar_url))").order("created_at", desc=True).limit(limit)
         result = query.execute()
         return APIResponse(success=True, data={"posts": result.data or [], "count": len(result.data or [])})
     except Exception as e:
@@ -88,7 +88,7 @@ async def get_comments(post_id: str):
 
 
 @social_router.post("/posts/{post_id}/comments", response_model=APIResponse)
-async def add_comment(post_id: str, user_id: str = Query(...), content: str = Query(...)):
+async def add_comment(post_id: str, user_id: str = Query(...), content: str = Query(...), parent_id: str = Query(None)):
     try:
         sb = get_supabase()
         data = {
@@ -98,6 +98,8 @@ async def add_comment(post_id: str, user_id: str = Query(...), content: str = Qu
             "content": content,
             "created_at": datetime.utcnow().isoformat(),
         }
+        if parent_id:
+            data["parent_id"] = parent_id
         result = sb.table("comments").insert(data).execute()
         # Increment comment count
         cur = sb.table("social_posts").select("comments_count").eq("id", post_id).single().execute()
@@ -107,6 +109,28 @@ async def add_comment(post_id: str, user_id: str = Query(...), content: str = Qu
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
+@social_router.delete("/comments/{comment_id}", response_model=APIResponse)
+async def delete_comment(comment_id: str, user_id: str = Query(...)):
+    try:
+        sb = get_supabase()
+        # First check ownership and get post_id
+        comment = sb.table("comments").select("post_id, user_id").eq("id", comment_id).single().execute()
+        if not comment.data:
+            return APIResponse(success=False, error="Comment not found")
+        if comment.data.get("user_id") != user_id:
+            return APIResponse(success=False, error="Unauthorized to delete this comment")
+        
+        post_id = comment.data.get("post_id")
+        sb.table("comments").delete().eq("id", comment_id).execute()
+        
+        # Decrement count
+        cur = sb.table("social_posts").select("comments_count").eq("id", post_id).single().execute()
+        new_count = max(0, (cur.data or {}).get("comments_count", 1) - 1)
+        sb.table("social_posts").update({"comments_count": new_count}).eq("id", post_id).execute()
+        
+        return APIResponse(success=True, data={"deleted": True})
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
 
 @social_router.get("/liked-posts", response_model=APIResponse)
 async def get_liked_posts(user_id: str = Query(...)):

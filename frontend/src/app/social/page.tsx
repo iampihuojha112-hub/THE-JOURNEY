@@ -16,80 +16,158 @@ import {
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 
-const PostCard = memo(({ post, i, toggleLike, toggleSave, likedPosts, savedPosts }: any) => (
-  <motion.div
-    initial={{ opacity: 0, y: 20 }}
-    animate={{ opacity: 1, y: 0 }}
-    transition={{ delay: i * 0.1 }}
-    className="glass border border-white/5 rounded-2xl overflow-hidden hover:border-white/10 transition-all"
-  >
-    {/* Post Header */}
-    <div className="flex items-center gap-3 p-4">
-      <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-400 to-violet-600 flex items-center justify-center display-font font-bold text-black text-sm">
-        {post.user.avatar}
-      </div>
-      <div className="flex-1">
-        <div className="flex items-center gap-2">
-          <span className="text-white font-bold text-sm">{post.user.name}</span>
-          {post.user.verified && (
-            <span className="w-4 h-4 rounded-full bg-cyan-400 flex items-center justify-center text-black text-xs">✓</span>
-          )}
-          <span className="px-1.5 py-0.5 bg-yellow-400/10 text-yellow-400 text-xs rounded-full border border-yellow-400/20">Lv.{post.user.level}</span>
+const PostCard = memo(({ post, i, toggleLike, toggleSave, likedPosts, savedPosts, user, onAddComment, onDeleteComment }: any) => {
+  const [showComments, setShowComments] = useState(false);
+  const [commentText, setCommentText] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const handleSubmitComment = async (e: any) => {
+    e.preventDefault();
+    if (!commentText.trim() || isSubmitting) return;
+    setIsSubmitting(true);
+    await onAddComment(post.id, commentText);
+    setCommentText('');
+    setIsSubmitting(false);
+  };
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: i * 0.1 }}
+      className="glass border border-white/5 rounded-2xl overflow-hidden hover:border-white/10 transition-all"
+    >
+      {/* Post Header */}
+      <div className="flex items-center gap-3 p-4">
+        <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-400 to-violet-600 flex items-center justify-center display-font font-bold text-black text-sm">
+          {post.user.avatar}
         </div>
-        <div className="flex items-center gap-2 text-white/40 text-xs">
-          <MapPin className="w-3 h-3" />
-          {post.location}
-          <span>·</span>
-          <span>{post.timeAgo}</span>
-          <span>·</span>
-          <span>{post.mood}</span>
+        <div className="flex-1">
+          <div className="flex items-center gap-2">
+            <span className="text-white font-bold text-sm">{post.user.name}</span>
+            {post.user.verified && (
+              <span className="w-4 h-4 rounded-full bg-cyan-400 flex items-center justify-center text-black text-xs">✓</span>
+            )}
+            <span className="px-1.5 py-0.5 bg-yellow-400/10 text-yellow-400 text-xs rounded-full border border-yellow-400/20">Lv.{post.user.level}</span>
+          </div>
+          <div className="flex items-center gap-2 text-white/40 text-xs">
+            <MapPin className="w-3 h-3" />
+            {post.location}
+            <span>·</span>
+            <span>{post.timeAgo}</span>
+            <span>·</span>
+            <span>{post.mood}</span>
+          </div>
+        </div>
+        <button className="text-white/30 hover:text-white transition-colors"><MoreHorizontal className="w-5 h-5" /></button>
+      </div>
+
+      {/* Post Image */}
+      <div className="relative">
+        <img src={post.image} alt={post.location} className="w-full h-80 object-cover" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent" />
+      </div>
+
+      {/* Actions */}
+      <div className="p-4">
+        <div className="flex items-center gap-4 mb-3">
+          <motion.button
+            whileTap={{ scale: 0.8 }}
+            onClick={() => toggleLike(post.id)}
+            className={`flex items-center gap-1.5 text-sm transition-colors ${likedPosts.has(post.id) ? 'text-pink-400' : 'text-white/50 hover:text-pink-400'}`}
+          >
+            <Heart className={`w-5 h-5 ${likedPosts.has(post.id) ? 'fill-pink-400' : ''}`} />
+            {(typeof post.id === 'number' ? (post.likes + (likedPosts.has(post.id) ? 1 : 0)) : post.likes).toLocaleString()}
+          </motion.button>
+          <button 
+            onClick={() => setShowComments(!showComments)}
+            className="flex items-center gap-1.5 text-sm text-white/50 hover:text-cyan-400 transition-colors"
+          >
+            <MessageCircle className="w-5 h-5" />
+            {post.comments}
+          </button>
+          <button className="flex items-center gap-1.5 text-sm text-white/50 hover:text-white transition-colors">
+            <Share2 className="w-5 h-5" />
+          </button>
+          <motion.button
+            whileTap={{ scale: 0.8 }}
+            onClick={() => toggleSave(post.id)}
+            className={`ml-auto ${savedPosts.has(post.id) ? 'text-yellow-400' : 'text-white/50 hover:text-yellow-400'} transition-colors`}
+          >
+            <Bookmark className={`w-5 h-5 ${savedPosts.has(post.id) ? 'fill-yellow-400' : ''}`} />
+          </motion.button>
+        </div>
+
+        <p className="text-white/80 text-sm leading-relaxed mb-2">{post.caption}</p>
+        <div className="flex flex-wrap gap-1">
+          {post.tags.map((tag: string) => (
+            <span key={tag} className="text-cyan-400/70 text-xs hover:text-cyan-400 cursor-pointer transition-colors">{tag}</span>
+          ))}
         </div>
       </div>
-      <button className="text-white/30 hover:text-white transition-colors"><MoreHorizontal className="w-5 h-5" /></button>
-    </div>
 
-    {/* Post Image */}
-    <div className="relative">
-      <img src={post.image} alt={post.location} className="w-full h-80 object-cover" />
-      <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent" />
-    </div>
-
-    {/* Actions */}
-    <div className="p-4">
-      <div className="flex items-center gap-4 mb-3">
-        <motion.button
-          whileTap={{ scale: 0.8 }}
-          onClick={() => toggleLike(post.id)}
-          className={`flex items-center gap-1.5 text-sm transition-colors ${likedPosts.has(post.id) ? 'text-pink-400' : 'text-white/50 hover:text-pink-400'}`}
-        >
-          <Heart className={`w-5 h-5 ${likedPosts.has(post.id) ? 'fill-pink-400' : ''}`} />
-          {(typeof post.id === 'number' ? (post.likes + (likedPosts.has(post.id) ? 1 : 0)) : post.likes).toLocaleString()}
-        </motion.button>
-        <button className="flex items-center gap-1.5 text-sm text-white/50 hover:text-cyan-400 transition-colors">
-          <MessageCircle className="w-5 h-5" />
-          {post.comments}
-        </button>
-        <button className="flex items-center gap-1.5 text-sm text-white/50 hover:text-white transition-colors">
-          <Share2 className="w-5 h-5" />
-        </button>
-        <motion.button
-          whileTap={{ scale: 0.8 }}
-          onClick={() => toggleSave(post.id)}
-          className={`ml-auto ${savedPosts.has(post.id) ? 'text-yellow-400' : 'text-white/50 hover:text-yellow-400'} transition-colors`}
-        >
-          <Bookmark className={`w-5 h-5 ${savedPosts.has(post.id) ? 'fill-yellow-400' : ''}`} />
-        </motion.button>
-      </div>
-
-      <p className="text-white/80 text-sm leading-relaxed mb-2">{post.caption}</p>
-      <div className="flex flex-wrap gap-1">
-        {post.tags.map((tag: string) => (
-          <span key={tag} className="text-cyan-400/70 text-xs hover:text-cyan-400 cursor-pointer transition-colors">{tag}</span>
-        ))}
-      </div>
-    </div>
-  </motion.div>
-));
+      {/* Comments Section */}
+      <AnimatePresence>
+        {showComments && (
+          <motion.div
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            className="border-t border-white/5 bg-white/5 overflow-hidden"
+          >
+            <div className="p-4 max-h-60 overflow-y-auto space-y-4">
+              {post.commentsList?.length > 0 ? (
+                post.commentsList.map((comment: any) => (
+                  <div key={comment.id} className="flex gap-3 text-sm">
+                    <div className="w-8 h-8 rounded-full bg-gradient-to-br from-cyan-400 to-violet-600 flex items-center justify-center display-font font-bold text-black text-xs shrink-0">
+                      {(comment.profiles?.full_name || 'E').charAt(0)}
+                    </div>
+                    <div className="flex-1">
+                      <div className="flex items-center gap-2">
+                        <span className="text-white font-bold">{comment.profiles?.full_name || 'Explorer'}</span>
+                        <span className="text-white/40 text-xs">
+                          {new Date(comment.created_at).toLocaleDateString()}
+                        </span>
+                        {user?.id === comment.user_id && (
+                          <button 
+                            onClick={() => onDeleteComment(post.id, comment.id)}
+                            className="ml-auto text-white/20 hover:text-red-400 transition-colors"
+                          >
+                            <X className="w-3 h-3" />
+                          </button>
+                        )}
+                      </div>
+                      <p className="text-white/80 mt-0.5">{comment.content}</p>
+                    </div>
+                  </div>
+                ))
+              ) : (
+                <div className="text-center text-white/30 text-sm py-2">No comments yet. Be the first!</div>
+              )}
+            </div>
+            
+            <form onSubmit={handleSubmitComment} className="p-4 border-t border-white/5 flex gap-2">
+              <input
+                type="text"
+                value={commentText}
+                onChange={(e) => setCommentText(e.target.value)}
+                placeholder="Write a comment..."
+                className="flex-1 bg-black/20 border border-white/10 rounded-xl px-4 py-2 text-sm text-white placeholder-white/30 focus:outline-none focus:border-cyan-400/50 transition-all"
+              />
+              <button 
+                type="submit"
+                disabled={isSubmitting || !commentText.trim()}
+                className="px-4 py-2 bg-gradient-to-r from-cyan-400 to-violet-600 text-black display-font font-bold rounded-xl text-sm disabled:opacity-50 hover:opacity-90 transition-all"
+              >
+                Post
+              </button>
+            </form>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </motion.div>
+  );
+});
 PostCard.displayName = 'PostCard';
 
 const SAMPLE_POSTS = [
@@ -335,6 +413,66 @@ export default function SocialPage() {
     }
   };
 
+  const handleAddComment = async (postId: string, content: string) => {
+    if (!user?.id) return toast.error('Please login to comment');
+    try {
+      const res = await socialAPI.addComment(postId, user.id, content) as any;
+      if (res.success) {
+        toast.success('Comment added');
+        const newComment = {
+          id: res.data?.id || Date.now().toString(),
+          user_id: user.id,
+          post_id: postId,
+          content,
+          created_at: new Date().toISOString(),
+          profiles: {
+            username: user.username || '',
+            full_name: (user as any).full_name || 'You',
+            avatar_url: user.avatar_url || ''
+          }
+        };
+        setRealPosts(prev => prev.map(p => {
+          if (p.id === postId) {
+            return {
+              ...p,
+              comments_count: (p.comments_count || 0) + 1,
+              comments: [...(p.comments || []), newComment]
+            };
+          }
+          return p;
+        }));
+      } else {
+        toast.error('Failed to add comment');
+      }
+    } catch (e) {
+      toast.error('Error adding comment');
+    }
+  };
+
+  const handleDeleteComment = async (postId: string, commentId: string) => {
+    if (!user?.id) return;
+    try {
+      const res = await socialAPI.deleteComment(commentId, user.id) as any;
+      if (res.success) {
+        toast.success('Comment deleted');
+        setRealPosts(prev => prev.map(p => {
+          if (p.id === postId) {
+            return {
+              ...p,
+              comments_count: Math.max(0, (p.comments_count || 1) - 1),
+              comments: (p.comments || []).filter((c: any) => c.id !== commentId)
+            };
+          }
+          return p;
+        }));
+      } else {
+        toast.error(res.error || 'Failed to delete');
+      }
+    } catch (e) {
+      toast.error('Error deleting comment');
+    }
+  };
+
   const combinedFeed = useMemo(() => [
     ...realPosts.map((p: any) => ({
       id: p.id,
@@ -350,6 +488,7 @@ export default function SocialPage() {
       image: p.images?.[0] || 'https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?w=800&q=80',
       likes: p.likes_count || 0,
       comments: p.comments_count || 0,
+      commentsList: p.comments || [],
       saves: 0,
       timeAgo: 'Just now',
       tags: p.tags || [],
@@ -458,6 +597,9 @@ export default function SocialPage() {
                     toggleSave={toggleSave} 
                     likedPosts={likedPosts} 
                     savedPosts={savedPosts} 
+                    user={user}
+                    onAddComment={handleAddComment}
+                    onDeleteComment={handleDeleteComment}
                   />
                 ))}
               </div>

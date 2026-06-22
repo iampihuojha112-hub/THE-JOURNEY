@@ -111,8 +111,11 @@ export const socialAPI = {
   getComments: (postId: string) =>
     request(`/api/v1/social/posts/${postId}/comments`),
 
-  addComment: (postId: string, userId: string, content: string) =>
-    request(`/api/v1/social/posts/${postId}/comments?user_id=${encodeURIComponent(userId)}&content=${encodeURIComponent(content)}`, { method: 'POST' }),
+  addComment: (postId: string, userId: string, content: string, parentId?: string) =>
+    request(`/api/v1/social/posts/${postId}/comments?user_id=${userId}&content=${encodeURIComponent(content)}${parentId ? `&parent_id=${parentId}` : ''}`, { method: 'POST' }),
+
+  deleteComment: (commentId: string, userId: string) =>
+    request(`/api/v1/social/comments/${commentId}?user_id=${userId}`, { method: 'DELETE' }),
 
   getLikedPosts: (userId: string) =>
     request(`/api/v1/social/liked-posts?user_id=${userId}`),
