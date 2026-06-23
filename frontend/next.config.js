@@ -11,6 +11,12 @@ const nextConfig = {
       { protocol: 'https', hostname: 'avatars.githubusercontent.com' },
     ]
   },
+  experimental: {
+    staleTimes: {
+      dynamic: 30,
+      static: 180,
+    },
+  },
   webpack: (config) => {
     config.externals = config.externals || [];
     return config;
